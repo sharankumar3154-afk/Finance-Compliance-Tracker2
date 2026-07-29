@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Notifications - Finance Compliance Tracker{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header"><h3>&#128204; Today's Due Tasks ({{ todays|length }})</h3></div>
+    {% if todays %}
+      {% for t in todays %}
+      <div class="notif-item">
+        <div class="notif-icon due">&#128204;</div>
+        <div class="notif-text">
+          <div class="title">{{ t.task_name }}</div>
+          <div class="meta">{{ t.department }} · {{ t.category }} · {{ t.responsible_person }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">Nothing due today.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>&#9888; Overdue Tasks ({{ overdue|length }})</h3></div>
+    {% if overdue %}
+      {% for t in overdue %}
+      <div class="notif-item">
+        <div class="notif-icon overdue">&#9888;</div>
+        <div class="notif-text">
+          <div class="title">{{ t.task_name }}</div>
+          <div class="meta reminder-red">{{ t.reminder.label }} · {{ t.responsible_person }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No overdue tasks.</div>
+    {% endif %}
+  </div>
+
+  <div class="card full">
+    <div class="card-header"><h3>&#128338; Upcoming Deadlines ({{ upcoming|length }})</h3></div>
+    {% if upcoming %}
+      {% for t in upcoming %}
+      <div class="notif-item">
+        <div class="notif-icon upcoming">&#128338;</div>
+        <div class="notif-text">
+          <div class="title">{{ t.task_name }}</div>
+          <div class="meta reminder-{{ t.reminder.urgency }}">{{ t.reminder.label }} · Due {{ t.due_date }} · {{ t.responsible_person }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No upcoming deadlines.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Finance Compliance Tracker{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ===================== STAT CARDS ===================== -->
+<div class="stat-grid">
+  <div class="stat-card total">
+    <span class="stat-icon">&#128203;</span>
+    <div class="stat-label">Total Tasks</div>
+    <div class="stat-value">{{ stats.total }}</div>
+  </div>
+  <div class="stat-card pending">
+    <span class="stat-icon">&#8987;</span>
+    <div class="stat-label">Pending</div>
+    <div class="stat-value">{{ stats.pending }}</div>
+  </div>
+  <div class="stat-card completed">
+    <span class="stat-icon">&#9989;</span>
+    <div class="stat-label">Completed</div>
+    <div class="stat-value">{{ stats.completed }}</div>
+  </div>
+  <div class="stat-card overdue">
+    <span class="stat-icon">&#9888;</span>
+    <div class="stat-label">Overdue</div>
+    <div class="stat-value">{{ stats.overdue }}</div>
+  </div>
+  <div class="stat-card upcoming">
+    <span class="stat-icon">&#128338;</span>
+    <div class="stat-label">Upcoming</div>
+    <div class="stat-value">{{ stats.upcoming }}</div>
+  </div>
+  <div class="stat-card today">
+    <span class="stat-icon">&#128204;</span>
+    <div class="stat-label">Today's Tasks</div>
+    <div class="stat-value">{{ stats.due_today }}</div>
+  </div>
+</div>
+
+<!-- ===================== CHARTS ===================== -->
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header"><h3>Compliance Status</h3></div>
+    <canvas id="statusChart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Department-wise Completion</h3></div>
+    <canvas id="deptChart" height="220"></canvas>
+  </div>
+  <div class="card full">
+    <div class="card-header"><h3>Monthly Completion Trend</h3></div>
+    <canvas id="monthlyChart" height="110"></canvas>
+  </div>
+</div>
+
+<!-- ===================== TASK WIDGETS ===================== -->
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header"><h3>Today's Tasks</h3><a href="{{ url_for('notifications') }}" class="btn btn-outline btn-sm">View All</a></div>
+    {% if todays_tasks %}
+      {% for t in todays_tasks %}
+        <div class="notif-item">
+          <div class="notif-icon due">&#128204;</div>
+          <div class="notif-text">
+            <div class="title">{{ t.task_name }}</div>
+            <div class="meta">{{ t.department }} · {{ t.responsible_person }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No tasks due today.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Overdue Tasks</h3><a href="{{ url_for('compliance_list', status='Overdue') }}" class="btn btn-outline btn-sm">View All</a></div>
+    {% if overdue_tasks %}
+      {% for t in overdue_tasks[:5] %}
+        <div class="notif-item">
+          <div class="notif-icon overdue">&#9888;</div>
+          <div class="notif-text">
+            <div class="title">{{ t.task_name }}</div>
+            <div class="meta reminder-red">{{ t.reminder.label }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">No overdue tasks. Great job!</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const statusData = {{ status_chart|tojson }};
+const deptData = {{ dept_chart|tojson }};
+const monthlyData = {{ monthly_chart|tojson }};
+
+const statusColors = { 'Pending': '#F59E0B', 'In Progress': '#2563EB', 'Completed': '#16A34A', 'Overdue': '#DC2626' };
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: statusData.labels,
+    datasets: [{
+      data: statusData.data,
+      backgroundColor: statusData.labels.map(l => statusColors[l] || '#94A3B8')
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('deptChart'), {
+  type: 'bar',
+  data: {
+    labels: deptData.labels,
+    datasets: [
+      { label: 'Completed', data: deptData.completed, backgroundColor: '#16A34A' },
+      { label: 'Total', data: deptData.total, backgroundColor: '#2563EB' }
+    ]
+  },
+  options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'line',
+  data: {
+    labels: monthlyData.labels,
+    datasets: [
+      { label: 'Completed', data: monthlyData.completed, borderColor: '#16A34A', backgroundColor: 'rgba(22,163,74,0.1)', fill: true, tension: 0.3 },
+      { label: 'Total Due', data: monthlyData.total, borderColor: '#1E3A8A', backgroundColor: 'rgba(30,58,138,0.05)', fill: true, tension: 0.3 }
+    ]
+  },
+  options: { plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

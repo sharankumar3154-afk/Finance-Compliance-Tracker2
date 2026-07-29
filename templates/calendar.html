@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Calendar - Finance Compliance Tracker{% endblock %}
+{% block page_title %}Compliance Calendar{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="calendar-legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#16A34A;"></span> Completed</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span> Upcoming</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#DC2626;"></span> Overdue</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span> Today</div>
+  </div>
+
+  <div class="calendar-header">
+    <button class="calendar-nav-btn" id="prevMonth">&larr; Prev</button>
+    <h3 id="calendarTitle"></h3>
+    <button class="calendar-nav-btn" id="nextMonth">Next &rarr;</button>
+  </div>
+
+  <div class="calendar-grid" id="calendarDayNames"></div>
+  <div class="calendar-grid" id="calendarGrid" style="margin-top:6px;"></div>
+</div>
+
+<!-- Task detail popup for clicked day -->
+<div class="modal-overlay" id="dayModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="dayModalTitle">Tasks</h3>
+      <button type="button" class="modal-close" onclick="closeModal('dayModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="dayModalBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const calendarEvents = {{ events|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

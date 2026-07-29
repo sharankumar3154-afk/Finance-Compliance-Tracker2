@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Compliance - Finance Compliance Tracker{% endblock %}
+{% block page_title %}Compliance Management{% endblock %}
+
+{% block content %}
+
+<div class="card">
+  <div class="card-header">
+    <h3>All Compliance Tasks ({{ tasks|length }})</h3>
+    <button class="btn btn-blue" onclick="openAddModal()">+ Add Compliance</button>
+  </div>
+
+  <!-- ===================== SEARCH & FILTERS ===================== -->
+  <form method="GET" class="filter-bar">
+    <input type="text" name="search" placeholder="Search by name, department, category, person..." value="{{ filters.search }}">
+
+    <select name="status">
+      <option value="">All Status</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status==s }}>{{ s }}</option>{% endfor %}
+    </select>
+
+    <select name="priority">
+      <option value="">All Priority</option>
+      {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if filters.priority==p }}>{{ p }}</option>{% endfor %}
+    </select>
+
+    <select name="frequency">
+      <option value="">All Frequency</option>
+      {% for f in frequencies %}<option value="{{ f }}" {{ 'selected' if filters.frequency==f }}>{{ f }}</option>{% endfor %}
+    </select>
+
+    <select name="category">
+      <option value="">All Categories</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filters.category==c }}>{{ c }}</option>{% endfor %}
+    </select>
+
+    <select name="department">
+      <option value="">All Departments</option>
+      {% for d in departments %}<option value="{{ d }}" {{ 'selected' if filters.department==d }}>{{ d }}</option>{% endfor %}
+    </select>
+
+    <input type="month" name="month" value="{{ filters.month }}">
+
+    <button type="submit" class="btn btn-outline">Apply Filters</button>
+    <a href="{{ url_for('compliance_list') }}" class="btn btn-outline">Clear</a>
+  </form>
+
+  <!-- ===================== TABLE ===================== -->
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Task Name</th>
+          <th>Department</th>
+          <th>Category</th>
+          <th>Frequency</th>
+          <th>Due Date</th>
+          <th>Person</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Reminder</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td><strong>{{ t.task_name }}</strong></td>
+          <td>{{ t.department }}</td>
+          <td>{{ t.category }}</td>
+          <td>{{ t.frequency }}</td>
+          <td>{{ t.due_date }}</td>
+          <td>{{ t.responsible_person }}</td>
+          <td><span class="badge badge-{{ t.priority|lower }}">{{ t.priority }}</span></td>
+          <td><span class="badge badge-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span></td>
+          <td class="reminder-{{ t.reminder.urgency }}">{{ t.reminder.label }}</td>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick='openEditModal({{ t|tojson }})'>Edit</button>
+              {% if t.status != 'Completed' %}
+                <form method="POST" action="{{ url_for('compliance_complete', task_id=t.id) }}" style="display:inline;">
+                  <button type="submit" class="btn btn-green btn-sm">Complete</button>
+                </form>
+              {% else %}
+                <form method="POST" action="{{ url_for('compliance_reopen', task_id=t.id) }}" style="display:inline;">
+                  <button type="submit" class="btn btn-orange btn-sm">Reopen</button>
+                </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('compliance_delete', task_id=t.id) }}" style="display:inline;" onsubmit="return confirm('Delete this task?');">
+                <button type="submit" class="btn btn-red btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10"><div class="empty-state">No compliance tasks found matching your filters.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===================== ADD MODAL ===================== -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-box">
+    <form method="POST" action="{{ url_for('compliance_add') }}">
+      <div class="modal-header">
+        <h3>Add Compliance Task</h3>
+        <button type="button" class="modal-close" onclick="closeModal('addModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label>Task Name</label>
+            <input type="text" name="task_name" required>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <input type="text" name="department" required placeholder="e.g. Accounts">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+              {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Frequency</label>
+            <select name="frequency" required>
+              {% for f in frequencies %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select name="priority" required>
+              {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" name="due_date" required>
+          </div>
+          <div class="form-group">
+            <label>Responsible Person</label>
+            <input type="text" name="responsible_person" required>
+          </div>
+          <div class="form-group span-2">
+            <label>Description</label>
+            <textarea name="description" rows="2"></textarea>
+          </div>
+          <div class="form-group span-2">
+            <label>Remarks</label>
+            <textarea name="remarks" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addModal')">Cancel</button>
+        <button type="submit" class="btn btn-blue">Save Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== EDIT MODAL ===================== -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <form method="POST" id="editForm">
+      <div class="modal-header">
+        <h3>Edit Compliance Task</h3>
+        <button type="button" class="modal-close" onclick="closeModal('editModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label>Task Name</label>
+            <input type="text" name="task_name" id="edit_task_name" required>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <input type="text" name="department" id="edit_department" required>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" id="edit_category" required>
+              {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Frequency</label>
+            <select name="frequency" id="edit_frequency" required>
+              {% for f in frequencies %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select name="priority" id="edit_priority" required>
+              {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" name="due_date" id="edit_due_date" required>
+          </div>
+          <div class="form-group">
+            <label>Responsible Person</label>
+            <input type="text" name="responsible_person" id="edit_responsible_person" required>
+          </div>
+          <div class="form-group span-2">
+            <label>Description</label>
+            <textarea name="description" id="edit_description" rows="2"></textarea>
+          </div>
+          <div class="form-group span-2">
+            <label>Remarks</label>
+            <textarea name="remarks" id="edit_remarks" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('editModal')">Cancel</button>
+        <button type="submit" class="btn btn-blue">Update Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/compliance.js') }}"></script>
+{% endblock %}

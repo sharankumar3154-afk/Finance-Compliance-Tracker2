@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Profile - Finance Compliance Tracker{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:600px;">
+  <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+    <div class="user-avatar" style="width:64px; height:64px; font-size:24px;">{{ user.full_name[0]|upper }}</div>
+    <div>
+      <div style="font-size:18px; font-weight:700;">{{ user.full_name }}</div>
+      <div style="color:var(--text-muted); font-size:13px;">{{ user.role }}</div>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="label">Username</div>
+      <div class="value">{{ user.username }}</div>
+    </div>
+    <div class="info-item">
+      <div class="label">Role</div>
+      <div class="value">{{ user.role }}</div>
+    </div>
+    <div class="info-item">
+      <div class="label">Tasks Assigned</div>
+      <div class="value">{{ task_count }}</div>
+    </div>
+    <div class="info-item">
+      <div class="label">Member Since</div>
+      <div class="value">{{ user.created_at[:10] }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

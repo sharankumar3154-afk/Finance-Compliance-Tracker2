@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Finance Compliance Tracker{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<!-- Chart.js from CDN - used for dashboard charts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">FC</div>
+      <span>Compliance Tracker</span>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="{{ url_for('dashboard') }}" class="{{ 'active' if active_page=='dashboard' }}"><span class="icon">&#128202;</span> Dashboard</a></li>
+      <li><a href="{{ url_for('compliance_list') }}" class="{{ 'active' if active_page=='compliance' }}"><span class="icon">&#128203;</span> Compliance</a></li>
+      <li><a href="{{ url_for('calendar_view') }}" class="{{ 'active' if active_page=='calendar' }}"><span class="icon">&#128197;</span> Calendar</a></li>
+      <li><a href="{{ url_for('reports') }}" class="{{ 'active' if active_page=='reports' }}"><span class="icon">&#128196;</span> Reports</a></li>
+      <li><a href="{{ url_for('notifications') }}" class="{{ 'active' if active_page=='notifications' }}"><span class="icon">&#128276;</span> Notifications</a></li>
+      <li><a href="{{ url_for('settings') }}" class="{{ 'active' if active_page=='settings' }}"><span class="icon">&#9881;</span> Settings</a></li>
+      <li><a href="{{ url_for('profile') }}" class="{{ 'active' if active_page=='profile' }}"><span class="icon">&#128100;</span> Profile</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" style="color:#FCA5A5; display:flex; align-items:center; gap:12px; padding: 10px 14px; font-weight:600;">
+        <span class="icon">&#9211;</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-content">
+
+    <!-- ================= TOP NAVBAR ================= -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburgerBtn">&#9776;</button>
+        <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+      </div>
+      <div class="topbar-right">
+        <a href="{{ url_for('notifications') }}" class="notif-bell">
+          &#128276;
+          {% if notification_count %}
+          <span class="notif-badge">{{ notification_count if notification_count < 100 else '99+' }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('profile') }}" class="user-chip">
+          <div class="user-avatar">{{ session.get('full_name', 'U')[0]|upper }}</div>
+          <div>
+            <div class="name">{{ session.get('full_name', 'User') }}</div>
+            <div class="role">{{ session.get('role', '') }}</div>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-body">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

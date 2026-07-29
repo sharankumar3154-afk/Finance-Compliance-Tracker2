@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Settings - Finance Compliance Tracker{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div class="charts-grid">
+  <div class="card">
+    <div class="card-header"><h3>Compliance Categories</h3></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      {% for c in categories %}
+        <span class="badge" style="background:#EFF6FF; color:#1E3A8A; padding:6px 12px;">{{ c }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>Frequency Types</h3></div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      {% for f in frequencies %}
+        <span class="badge" style="background:#F0FDF4; color:#166534; padding:6px 12px;">{{ f }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card full">
+    <div class="card-header"><h3>Reminder Rules</h3></div>
+    <div class="info-grid">
+      <div class="info-item"><div class="label">0 - 3 days remaining / overdue</div><div class="value reminder-red">Red - Urgent</div></div>
+      <div class="info-item"><div class="label">4 - 7 days remaining</div><div class="value reminder-orange">Orange - Warning</div></div>
+      <div class="info-item"><div class="label">8+ days remaining</div><div class="value reminder-green">Green - On Track</div></div>
+      <div class="info-item"><div class="label">Completed tasks</div><div class="value">No reminder shown</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

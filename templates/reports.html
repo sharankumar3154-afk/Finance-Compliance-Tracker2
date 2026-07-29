@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Reports - Finance Compliance Tracker{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+
+<div class="section-tabs">
+  {% for key, label in report_types.items() %}
+    <a href="{{ url_for('reports', type=key, month=month, department=department) }}" class="{{ 'active' if report_type==key }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>{{ report_title }} ({{ tasks|length }} records)</h3>
+    <div style="display:flex; gap:8px;">
+      <a href="{{ url_for('export_excel', type=report_type, month=month, department=department) }}" class="btn btn-green btn-sm">Export Excel</a>
+      <a href="{{ url_for('export_pdf', type=report_type, month=month, department=department) }}" class="btn btn-red btn-sm">Export PDF</a>
+    </div>
+  </div>
+
+  <form method="GET" class="filter-bar">
+    <input type="hidden" name="type" value="{{ report_type }}">
+    {% if report_type == 'monthly' %}
+      <input type="month" name="month" value="{{ month }}">
+    {% endif %}
+    {% if report_type == 'department' %}
+      <select name="department">
+        <option value="">All Departments</option>
+        {% for d in departments %}<option value="{{ d }}" {{ 'selected' if department==d }}>{{ d }}</option>{% endfor %}
+      </select>
+    {% endif %}
+    {% if report_type in ['monthly', 'department'] %}
+      <button type="submit" class="btn btn-outline">Apply</button>
+    {% endif %}
+  </form>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Task Name</th><th>Department</th><th>Category</th><th>Frequency</th>
+          <th>Due Date</th><th>Completed Date</th><th>Person</th><th>Priority</th><th>Status</th><th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td><strong>{{ t.task_name }}</strong></td>
+          <td>{{ t.department }}</td>
+          <td>{{ t.category }}</td>
+          <td>{{ t.frequency }}</td>
+          <td>{{ t.due_date }}</td>
+          <td>{{ t.completed_date or '-' }}</td>
+          <td>{{ t.responsible_person }}</td>
+          <td><span class="badge badge-{{ t.priority|lower }}">{{ t.priority }}</span></td>
+          <td><span class="badge badge-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span></td>
+          <td>{{ t.remarks or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10"><div class="empty-state">No records found for this report.</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
